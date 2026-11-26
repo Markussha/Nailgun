@@ -3,6 +3,10 @@ menu "SCAIE-V configuration"
     config SCV_INTERNAL_CONTEXTS_AMOUNT
         int "Internally implemented contexts (register banks)"
         default 1
+    config SCV_EXECUTE_PORTS
+        int "ISAX execute units (superscalar cores, e.g. BOOM)"
+        range 1 5
+        default 1
     config SCV_DISABLE_DECOUPLED_HAZARD_HANDLING
         bool "Disable hazard handling for decoupled instructions"
         default n

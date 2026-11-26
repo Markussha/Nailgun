@@ -27,6 +27,9 @@ class CoreSupport(ABC):
     @abstractmethod
     def run_extra_build_steps(self, target_dir, kconf_syms) -> None:
         pass
+    def scaiev_args(self) -> list[str]:
+        """Extra SCAIE-V command line arguments for this core."""
+        return []
     @abstractmethod
     def get_srcs_folder_name(self) -> str:
         pass
@@ -188,7 +191,8 @@ def run_scaiev(core, isax_desc, out_dir, kconf_syms):
         f"-c {core}",
         f"-i {isax_desc}",
         f"-o {os.path.abspath(out_dir)}",
-        f"-ctx {num_ctxs}"
+        f"-ctx {num_ctxs}",
+        f"-execute_ports {kconf_syms['SCV_EXECUTE_PORTS'].str_value or 1}"
     ]
 
     # read config and add scaie-v parameters
@@ -204,6 +208,8 @@ def run_scaiev(core, isax_desc, out_dir, kconf_syms):
         scv_args.append("-rt_life_support")
     
     core_support = get_core_support(core)
+
+    scv_args += core_support.scaiev_args()
 
     # Copy the unchanged core source file to our target directory
     copy_folder_contents(core_support, f"deps/scaie-v/CoresSrc/{core_support.get_srcs_folder_name()}", target_dir)
